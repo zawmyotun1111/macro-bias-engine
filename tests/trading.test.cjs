@@ -12,10 +12,11 @@ function engine(values = {}) {
   Object.entries(values).forEach(([id, value]) => elements[id].value = String(value));
   const context = vm.createContext({ document: { getElementById: id => elements[id] }, navigator: {}, window: {} });
   for (const script of html.matchAll(/<script>([\s\S]*?)<\/script>/g)) vm.runInContext(script[1], context);
-  return { elements, analyze: () => vm.runInContext('analyze()', context), v2: () => vm.runInContext('analyzeV2()', context), context };
+  return { elements, analyze: () => vm.runInContext('analyze()', context), v2: () => vm.runInContext('analyzeV2({macroAvailable:true})', context), context };
 }
 // Math-only D1 regressions use an explicit known zero macro fixture, not missing data.
-const neutral = { cpi_m:0, cpi_m_f:0, cpi_m_p:0, trend: 0, structure: 0, location: 0, liquidity: 0, breakout: 0 };
+const coreZero = {ccpi_m:0,ccpi_y:0,cpi_y:0,cppi_m:0,ppi_m:0,oil:0};
+const neutral = { ...coreZero, cpi_m:0, cpi_m_f:0, cpi_m_p:0, trend: 0, structure: 0, location: 0, liquidity: 0, breakout: 0 };
 test('missing Actual/Forecast/Previous never become zero or fabricated surprises', () => {
   const e = engine({ cpi_m: 0.2 }); e.analyze(); assert.equal(e.elements.score.textContent, '+0.0');
   e.elements.cpi_m.value = '0.2junk'; e.analyze(); assert.equal(e.elements.score.textContent, '+0.0');
@@ -60,7 +61,7 @@ test('V2 D1 weights, short/long thresholds and A/B/C grades retained for both as
       [{ ...neutral, trend: -1, structure: -1 }, -4, 'SHORT BIAS', 'C'],
       [{ ...neutral, trend: 1, structure: 1, liquidity: 1 }, 6, 'LONG BIAS', 'B'],
       [{ trend: 1, structure: 1, location: 1, liquidity: 2, breakout: 2 }, 13.2, 'LONG BIAS', 'A']]) {
-      const e = engine({ cpi_m:0, cpi_m_f:0, cpi_m_p:0, ...values, asset }); e.v2();
+      const e = engine({ ...coreZero, cpi_m:0, cpi_m_f:0, cpi_m_p:0, ...values, asset }); e.v2();
       assert.equal(Number(e.elements.v2score.textContent), score); assert.equal(e.elements.v2bias.textContent, bias);
       assert.equal(e.elements.v2grade.textContent, `Setup quality: ${grade} | Asset: ${asset}`);
     }
@@ -115,4 +116,21 @@ test('unverified typed actuals cannot bypass an explicit missing-verified-data s
   vm.runInContext('analyzeV2({macroAvailable:false})',e.context);
   assert.equal(e.elements.v2bias.textContent,'Insufficient Macro Data');
   assert.equal(e.elements.cpi_m.value,'0.1');
+});
+
+test('each missing automated field suppresses confidence and grades while preserving risk', () => {
+  for (const id of ['ccpi_m','ccpi_y','cpi_m','cpi_y','cppi_m','ppi_m','oil']) {
+    const e=engine({...neutral,[id]:'',entry:100,stop:90,target:120,capital:50000});
+    e.v2();
+    assert.equal(e.elements.bias.textContent,'Insufficient Macro Data');
+    assert.equal(e.elements.prob.textContent,'No macro confidence estimate');
+    assert.doesNotMatch(e.elements.v2grade.textContent,/Setup quality: [ABC]/);
+    assert.match(e.elements.riskresult.innerHTML,/25.0000 units/);
+  }
+});
+test('all seven genuine zeros are complete but unverified calls fail closed', () => {
+  const e=engine(neutral);e.v2();
+  assert.equal(e.elements.score.textContent,'+0.0');
+  vm.runInContext('analyzeV2()',e.context);
+  assert.equal(e.elements.bias.textContent,'Insufficient Macro Data');
 });

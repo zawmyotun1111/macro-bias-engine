@@ -24,11 +24,33 @@
     };
     $('asset').value='XAU'; $('entry').value='100'; $('stop').value='90'; $('target').value='120'; $('capital').value='50000';
     await refresh(snapshot);
+
+    check($('v2bias').textContent === 'Insufficient Macro Data' && $('biasDataStatus').textContent.includes('1/7'), 'Partial coverage suppresses macro confidence and overall grade');
+    check($('entry').value === '100' && $('riskresult').innerHTML.includes('25.0000'), 'Partial coverage retains independent D1 and sizing');
+    const neutralRecords = {"ccpi_m":{"actual":0,"forecast":null,"previous":0,"forecastKind":null,"unit":"%","status":"released","observationPeriod":"2026-08","publicationDate":null,"publicationStatus":"unknown","fetchedAt":"2026-10-14T18:00:00.000Z","lastSuccessfulUpdate":"2026-10-14T18:00:00.000Z","source":{"name":"SYNTHETIC ccpi_m — NOT A REAL RELEASE","provider":"BLS","series":"CUSR0000SA0L1E","url":"https://www.bls.gov/cpi/"},"collectionMethod":"official-api","revision":{"status":"first-seen","detectedAt":null},"calculation":{"method":"index-percent-change","series":"CUSR0000SA0L1E","adjustment":"SA","inputUnit":"index","outputDecimals":1,"lagMonths":1,"inputs":[{"period":"2026-08","value":"100","preliminary":false},{"period":"2026-07","value":"100","preliminary":false},{"period":"2026-06","value":"100","preliminary":false}]}},"ccpi_y":{"actual":0,"forecast":null,"previous":0,"forecastKind":null,"unit":"%","status":"released","observationPeriod":"2026-08","publicationDate":null,"publicationStatus":"unknown","fetchedAt":"2026-10-14T18:00:00.000Z","lastSuccessfulUpdate":"2026-10-14T18:00:00.000Z","source":{"name":"SYNTHETIC ccpi_y — NOT A REAL RELEASE","provider":"BLS","series":"CUUR0000SA0L1E","url":"https://www.bls.gov/cpi/"},"collectionMethod":"official-api","revision":{"status":"first-seen","detectedAt":null},"calculation":{"method":"index-percent-change","series":"CUUR0000SA0L1E","adjustment":"NSA","inputUnit":"index","outputDecimals":1,"lagMonths":12,"inputs":[{"period":"2026-08","value":"100","preliminary":false},{"period":"2025-08","value":"100","preliminary":false},{"period":"2026-07","value":"100","preliminary":false},{"period":"2025-07","value":"100","preliminary":false}]}},"cpi_y":{"actual":0,"forecast":null,"previous":0,"forecastKind":null,"unit":"%","status":"released","observationPeriod":"2026-08","publicationDate":null,"publicationStatus":"unknown","fetchedAt":"2026-10-14T18:00:00.000Z","lastSuccessfulUpdate":"2026-10-14T18:00:00.000Z","source":{"name":"SYNTHETIC cpi_y — NOT A REAL RELEASE","provider":"BLS","series":"CUUR0000SA0","url":"https://www.bls.gov/cpi/"},"collectionMethod":"official-api","revision":{"status":"first-seen","detectedAt":null},"calculation":{"method":"index-percent-change","series":"CUUR0000SA0","adjustment":"NSA","inputUnit":"index","outputDecimals":1,"lagMonths":12,"inputs":[{"period":"2026-08","value":"100","preliminary":false},{"period":"2025-08","value":"100","preliminary":false},{"period":"2026-07","value":"100","preliminary":false},{"period":"2025-07","value":"100","preliminary":false}]}},"cppi_m":{"actual":0,"forecast":null,"previous":0,"forecastKind":null,"unit":"%","status":"released","observationPeriod":"2026-08","publicationDate":null,"publicationStatus":"unknown","fetchedAt":"2026-10-14T18:00:00.000Z","lastSuccessfulUpdate":"2026-10-14T18:00:00.000Z","source":{"name":"SYNTHETIC cppi_m — NOT A REAL RELEASE","provider":"BLS","series":"WPSFD49104","url":"https://www.bls.gov/ppi/"},"collectionMethod":"official-api","revision":{"status":"first-seen","detectedAt":null},"calculation":{"method":"index-percent-change","series":"WPSFD49104","adjustment":"SA","inputUnit":"index","outputDecimals":1,"lagMonths":1,"inputs":[{"period":"2026-08","value":"100","preliminary":false},{"period":"2026-07","value":"100","preliminary":false},{"period":"2026-06","value":"100","preliminary":false}]}},"ppi_m":{"actual":0,"forecast":null,"previous":0,"forecastKind":null,"unit":"%","status":"released","observationPeriod":"2026-08","publicationDate":null,"publicationStatus":"unknown","fetchedAt":"2026-10-14T18:00:00.000Z","lastSuccessfulUpdate":"2026-10-14T18:00:00.000Z","source":{"name":"SYNTHETIC ppi_m — NOT A REAL RELEASE","provider":"BLS","series":"WPSFD4","url":"https://www.bls.gov/ppi/"},"collectionMethod":"official-api","revision":{"status":"first-seen","detectedAt":null},"calculation":{"method":"index-percent-change","series":"WPSFD4","adjustment":"SA","inputUnit":"index","outputDecimals":1,"lagMonths":1,"inputs":[{"period":"2026-08","value":"100","preliminary":false},{"period":"2026-07","value":"100","preliminary":false},{"period":"2026-06","value":"100","preliminary":false}]}},"oil":{"actual":0,"forecast":null,"previous":0,"forecastKind":null,"unit":"million barrels","status":"released","observationPeriod":"2026-10-09","publicationDate":null,"publicationStatus":"unknown","fetchedAt":"2026-10-14T18:00:00.000Z","lastSuccessfulUpdate":"2026-10-14T18:00:00.000Z","source":{"name":"SYNTHETIC oil — NOT A REAL RELEASE","provider":"EIA","series":"WCESTUS1","url":"https://www.eia.gov/petroleum/supply/weekly/"},"collectionMethod":"official-api","revision":{"status":"first-seen","detectedAt":null},"calculation":{"method":"weekly-stock-difference","series":"WCESTUS1","adjustment":"NSA","inputUnit":"thousand barrels","inputs":[{"period":"2026-10-09","value":"430000","preliminary":false},{"period":"2026-10-02","value":"430000","preliminary":false},{"period":"2026-09-25","value":"430000","preliminary":false}]}}};
+    for (const [id,r] of Object.entries(neutralRecords)) {
+      r.fetchedAt=r.lastSuccessfulUpdate=now;
+      if(id==='oil') {
+        const friday=new Date(Date.now()-7*86400000);
+        friday.setUTCDate(friday.getUTCDate()-((friday.getUTCDay()+2)%7));
+        const week=friday.toISOString().slice(0,10); r.observationPeriod=week;
+        r.calculation.inputs.forEach((x,i)=>x.period=new Date(new Date(week+'T00:00:00Z').getTime()-i*7*86400000).toISOString().slice(0,10));
+      } else {
+        r.observationPeriod=obs;
+        r.calculation.inputs.forEach(x=>{
+          const [y,m]=x.period.split('-').map(Number);const delta=(y-2026)*12+m-8;
+          x.period=D.shiftMonth(obs,delta);
+        });
+      }
+      snapshot.indicators[id]=r;
+    }
+    await refresh(snapshot);
+    check($('biasDataStatus').textContent.includes('7/7') && $('v2grade').textContent.includes('Setup quality: A'), 'All seven verified fields unlock confidence and grade');
     check($('cpi_m').value === '0.1' && $('cpi_m_f').value === '', 'Refresh populates verified numbers');
     check($('score').textContent === '+0.5' && $('btcMacroBias').textContent === $('goldMacroBias').textContent, 'Refresh recalculates BTC and Gold macro bias');
     check($('v2grade').textContent.includes('XAU') && $('entry').value === '100' && $('riskresult').innerHTML.includes('25.0000'), 'Refresh preserves D1 asset and recalculates risk');
     check($('releaseMetadata').textContent.includes('Synthetic browser test fixture') && $('releaseMetadata').textContent.includes('consensus estimate'), 'Source and estimate metadata displayed');
-    check($('staleWarning').textContent.includes('9 unavailable'), 'Missing-data warning displayed');
+    check($('staleWarning').textContent.includes('3 unavailable'), 'Missing-data warning displayed');
     $('manualOverride').click(); $('cpi_m').value='.9'; $('cpi_m').dispatchEvent(new Event('input'));
     check(!$('cpi_m').readOnly && $('dataMode').textContent.includes('unverified'), 'Manual override visibly unverified');
     await refresh(snapshot); check($('cpi_m').value === '.9', 'Refresh does not overwrite manual inputs');
@@ -50,7 +72,10 @@
     check($('score').textContent === '+1.8' && $('releaseMetadata').textContent.includes('manual consensus estimate (unverified)'), 'Manual Forecast is visibly an estimate and affects surprise scoring');
     await refresh(snapshot); check($('cpi_m_f').value === '0.2', 'Same-period refresh preserves manual Forecast');
     const next=structuredClone(snapshot); next.generatedAt=new Date().toISOString(); next.indicators.cpi_m.observationPeriod=D.shiftMonth(obs,1);
-    next.indicators.cpi_m.calculation.inputs.forEach(x=>x.period=D.shiftMonth(x.period,1));
+    for(const id of ['ccpi_m','ccpi_y','cpi_m','cpi_y','cppi_m','ppi_m']) {
+      next.indicators[id].observationPeriod=D.shiftMonth(obs,1);
+      next.indicators[id].calculation.inputs.forEach(x=>x.period=D.shiftMonth(x.period,1));
+    }
     await refresh(next); check($('cpi_m_f').value === '', 'New observation period discards old manual Forecast');
     check($('refreshStatus').textContent.includes('No new official release was triggered'), 'Refresh never claims to trigger a release');
     $('manualIndicator').value='ism'; $('verifiedActual').value='52.1'; $('verifiedPrevious').value='51.2'; $('verifiedPeriod').value=D.shiftMonth(now.slice(0,7),-1);
@@ -62,8 +87,15 @@
     check($('ism').value === '52.1' && $('manualEntryStatus').textContent.includes('rejected'), 'Unconfirmed manual release rejected without replacing verified value');
     $('manualOverride').click(); $('cpi_m').value='.9'; $('manualForecasts').click();
     check($('cpi_m').value === '.9' && $('entry').value === '100', 'Clearing Forecasts preserves manual Actual and risk inputs');
+
+    $('manualOverride').click();
+    const conflict=structuredClone(next);
+    conflict.indicators.ccpi_m.observationPeriod=D.shiftMonth(obs,2);
+    conflict.indicators.ccpi_m.calculation.inputs.forEach(x=>x.period=D.shiftMonth(x.period,1));
+    await refresh(conflict);
+    check($('v2bias').textContent==='Insufficient Macro Data' && $('biasDataStatus').textContent.includes('Conflicting'), 'Conflicting CPI periods suppress confidence and grades');
     await w.navigator.serviceWorker.ready;
-    check((await w.caches.keys()).includes('macro-bias-v2-official-3'), 'Service worker installed and caches app shell');
+    check((await w.caches.keys()).includes('macro-bias-v2-official-4'), 'Service worker installed and caches app shell');
     report.textContent='PASS '+passed.length+' browser checks\n'+passed.join('\n');
   } catch (error) { report.textContent='FAIL '+error.message+'\n'+passed.join('\n'); }
 })();

@@ -44,15 +44,23 @@
   }
   function recalculate() {
     const usable = ids.filter((id) => active(id).status === "released").length;
-    const hasActual = ids.some(id => $(id).value.trim() !== "" && Number.isFinite(Number($(id).value)));
-    const macroAvailable = usable > 0 && hasActual;
+    const core = ["ccpi_m","ccpi_y","cpi_m","cpi_y","cppi_m","ppi_m","oil"];
+    const verified = id => {
+      const r = active(id), raw = $(id).value.trim();
+      return r.status === "released" && r.collectionMethod === "official-api" &&
+        raw !== "" && Number.isFinite(Number(raw)) && Number(raw) === r.actual;
+    };
+    const coverage = core.filter(verified).length;
+    const samePeriod = group => new Set(group.map(id => active(id).observationPeriod)).size === 1;
+    const aligned = samePeriod(core.slice(0,4)) && samePeriod(["cppi_m","ppi_m"]);
+    const macroAvailable = !manual && coverage === 7 && aligned;
     analyzeV2({ macroAvailable });
     $("btcMacroBias").textContent =
       $("bias").textContent + " | score " + $("score").textContent;
     $("goldMacroBias").textContent = $("btcMacroBias").textContent;
     $("biasDataStatus").textContent = manual
-      ? "Calculated from manual, unverified inputs."
-      : `Calculated from ${usable}/${ids.length} available releases${forecastMode ? " with unverified manual forecast estimates" : ""}. BTC and Gold share V1; V2 retains your asset and D1 inputs.`;
+      ? `MANUAL OVERRIDE — unverified inputs; confidence and overall grade unavailable. Verified automated coverage: ${coverage}/7.`
+      : `Verified automated coverage: ${coverage}/7. ${aligned ? "" : "Conflicting inflation observation periods. "}Available releases: ${usable}/${ids.length}${forecastMode ? " with unverified manual forecast estimates" : ""}. BTC and Gold share V1; V2 retains your asset and D1 inputs.`;
     if (!macroAvailable) {
       $("btcMacroBias").textContent = $("goldMacroBias").textContent =
         "Insufficient Macro Data";

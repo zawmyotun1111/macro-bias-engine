@@ -336,8 +336,9 @@ function analyzeV2(options={}){
   // Re-use macro engine score if available; otherwise derive from current inputs.
   analyze();
   const macroText=document.getElementById("score").textContent;
-  const hasActual=ids.filter(id=>!id.endsWith("_f")&&!id.endsWith("_p")).some(id=>n(id)!==null);
-  const macroAvailable=(options.macroAvailable??hasActual)&&hasActual;
+  const coreIds=["ccpi_m","ccpi_y","cpi_m","cpi_y","cppi_m","ppi_m","oil"];
+  const complete=coreIds.every(id=>n(id)!==null);
+  const macroAvailable=options.macroAvailable===true && complete;
   const macro=macroAvailable?parseFloat(macroText):null;
   const trend=+document.getElementById("trend").value;
   const structure=+document.getElementById("structure").value;
