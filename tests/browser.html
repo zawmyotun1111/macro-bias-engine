@@ -44,6 +44,11 @@
       }
       snapshot.indicators[id]=r;
     }
+    const conflict=structuredClone(snapshot);
+    conflict.indicators.ccpi_m.observationPeriod=D.shiftMonth(obs,-1);
+    conflict.indicators.ccpi_m.calculation.inputs.forEach(x=>x.period=D.shiftMonth(x.period,-1));
+    await refresh(conflict);
+    check($('v2bias').textContent==='Insufficient Macro Data' && $('biasDataStatus').textContent.includes('Conflicting'), 'Conflicting CPI periods suppress confidence and grades');
     await refresh(snapshot);
     check($('biasDataStatus').textContent.includes('7/7') && $('v2grade').textContent.includes('Setup quality: A'), 'All seven verified fields unlock confidence and grade');
     check($('cpi_m').value === '0.1' && $('cpi_m_f').value === '', 'Refresh populates verified numbers');
@@ -103,12 +108,6 @@
     $('manualOverride').click(); $('cpi_m').value='.9'; $('manualForecasts').click();
     check($('cpi_m').value === '.9' && $('entry').value === '100', 'Clearing Forecasts preserves manual Actual and risk inputs');
 
-    $('manualOverride').click();
-    const conflict=structuredClone(next);
-    conflict.indicators.ccpi_m.observationPeriod=D.shiftMonth(obs,2);
-    conflict.indicators.ccpi_m.calculation.inputs.forEach(x=>x.period=D.shiftMonth(x.period,1));
-    await refresh(conflict);
-    check($('v2bias').textContent==='Insufficient Macro Data' && $('biasDataStatus').textContent.includes('Conflicting'), 'Conflicting CPI periods suppress confidence and grades');
     await w.navigator.serviceWorker.ready;
     check((await w.caches.keys()).includes('macro-bias-v2-official-4'), 'Service worker installed and caches app shell');
     report.textContent='PASS '+passed.length+' browser checks\n'+passed.join('\n');
