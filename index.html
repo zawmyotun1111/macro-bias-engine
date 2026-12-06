@@ -29,6 +29,29 @@ h2{font-size:18px;margin:0 0 14px} h3{font-size:15px;margin:18px 0 8px}
 .select{background:#0c1325;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:9px}
 .footer{color:var(--muted);font-size:12px;text-align:center;padding:8px}
 .release-row{padding:10px 0;border-bottom:1px solid var(--line);font-size:12px;line-height:1.7}.release-row a{color:var(--blue)}.warning{color:var(--yellow);border:1px solid var(--yellow);padding:12px;border-radius:9px;margin:12px 0}input[readonly]{opacity:.8}button:disabled{opacity:.5;cursor:default}.data[data-freshness="stale"] label{color:var(--yellow)}
+
+/* Allow grid/flex items and native controls to shrink at every viewport. */
+.grid{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr)}
+.grid>*,.card,.result,.metric>*{min-width:0}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.form-grid>*,.data>*{min-width:0;max-width:100%}
+input,select{font:inherit;font-size:16px;min-width:0;max-width:100%}
+input:not([type=checkbox]),select{width:100%;min-height:44px;background:#0c1325;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:10px}
+select{text-overflow:ellipsis}
+.data{grid-template-columns:minmax(0,1.3fr) repeat(3,minmax(0,.7fr))}
+.data input{padding:8px}
+.card,.metric,.result,.release-row,.actions,.footer{overflow-wrap:anywhere}
+.actions>*{max-width:100%;white-space:normal}
+.pill{flex-shrink:0;align-self:flex-start}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){
+ .wrap{padding:12px}.card{padding:14px}.hero h1{font-size:25px}
+ .form-grid{grid-template-columns:minmax(0,1fr)}
+ .data{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:5px;margin-bottom:14px}
+ .data>label{grid-column:1/-1}
+ .data-header>:first-child{display:none}
+ .metric{flex-wrap:wrap}.score{font-size:36px}
+}
 </style>
 </head>
 <body>
@@ -56,7 +79,7 @@ h2{font-size:18px;margin:0 0 14px} h3{font-size:15px;margin:18px 0 8px}
     <details><summary>Observation periods, publication dates &amp; sources</summary><div id="releaseMetadata"></div></details>
     <details><summary>Verified manual ISM entry</summary>
       <p class="note">Enter only a release you have checked in the official services report. This is user verification, not automated verification. The entry stays in your session and is never published.</p>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div class="form-grid">
         <select id="manualIndicator" class="select" aria-label="Manual ISM indicator"><option value="ism">Services PMI</option><option value="prices">Services Prices Paid</option><option value="employment">Services Employment</option></select>
         <input id="verifiedActual" type="number" step="any" placeholder="Verified Actual" aria-label="Verified Actual">
         <input id="verifiedPrevious" type="number" step="any" placeholder="Previous (optional)" aria-label="Verified Previous">
@@ -74,7 +97,7 @@ h2{font-size:18px;margin:0 0 14px} h3{font-size:15px;margin:18px 0 8px}
       <div class="card">
         <h2>1. Economic Data ထည့်ပါ</h2>
         <div class="small">Actual, Forecast, Previous ကို ထည့်ပါ။ မရှိတဲ့ data ကို blank ထားနိုင်ပါတယ်။</div>
-        <div class="data small" aria-hidden="true"><span>Indicator</span><span>Actual</span><span>Forecast*</span><span>Previous</span></div><div class="note">* Consensus estimate; not a verified release. Blank means unavailable.</div>
+        <div class="data data-header small" aria-hidden="true"><span>Indicator</span><span>Actual</span><span>Forecast*</span><span>Previous</span></div><div class="note">* Consensus estimate; not a verified release. Blank means unavailable.</div>
         <h3>Inflation</h3>
         <div class="data"><label>Core CPI m/m</label><input id="ccpi_m" placeholder="0.2"><input id="ccpi_m_f" placeholder="0.2"><input id="ccpi_m_p" placeholder="0.0"></div>
         <div class="data"><label>Core CPI y/y</label><input id="ccpi_y" placeholder="2.5"><input id="ccpi_y_f" placeholder="2.5"><input id="ccpi_y_p" placeholder="2.6"></div>
@@ -94,7 +117,7 @@ h2{font-size:18px;margin:0 0 14px} h3{font-size:15px;margin:18px 0 8px}
         <div class="data"><label>Crude Inventories (M)</label><input id="oil" placeholder="17.4"><input id="oil_f" placeholder="-1.2"><input id="oil_p" placeholder="7.1"></div>
 
         <h3>Market Confirmation <span class="small">(optional)</span></h3>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <div class="form-grid">
           <select id="dxy" class="select"><option value="0">DXY: No signal</option><option value="-1">DXY rising</option><option value="1">DXY falling</option></select>
           <select id="yield" class="select"><option value="0">10Y Yield: No signal</option><option value="-1">Yield rising</option><option value="1">Yield falling</option></select>
         </div>
@@ -141,7 +164,7 @@ h2{font-size:18px;margin:0 0 14px} h3{font-size:15px;margin:18px 0 8px}
         <div class="small">Macro → Liquidity → D1 Structure → Confirmation → Risk. မင်းရဲ့ trend-following style အတွက် signal ကို “predict” မလုပ်ဘဲ confirmation အဆင့်လိုက် စစ်ပေးပါတယ်။</div>
 
         <h3>Market / D1 Structure</h3>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <div class="form-grid">
           <select id="asset" class="select">
             <option value="BTC">BTCUSDT</option><option value="XAU">XAUUSD</option>
           </select>
@@ -182,7 +205,7 @@ h2{font-size:18px;margin:0 0 14px} h3{font-size:15px;margin:18px 0 8px}
         </div>
 
         <h3>Federal Reserve — Interest Rate</h3>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <div class="form-grid">
           <input id="fedRate" type="number" step="0.25" placeholder="Fed Funds Rate %">
           <select id="fedBias" class="select"><option value="0">Fed Bias: Neutral</option><option value="1">Dovish / Cut Bias</option><option value="-1">Hawkish / Higher-for-longer</option></select>
           <select id="fedPath" class="select"><option value="0">Expected Path: Neutral</option><option value="1">More cuts expected</option><option value="-1">Fewer cuts / higher rate</option></select>
@@ -191,7 +214,7 @@ h2{font-size:18px;margin:0 0 14px} h3{font-size:15px;margin:18px 0 8px}
         <div class="small" style="margin-top:8px">Fed rate level + policy direction + expected path ကို score ထဲ ပေါင်းပါတယ်။</div>
 
         <h3>Execution / Risk</h3>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <div class="form-grid">
           <input id="entry" type="number" step="any" placeholder="Entry price">
           <input id="stop" type="number" step="any" placeholder="Stop loss price">
           <input id="target" type="number" step="any" placeholder="Target price">
@@ -297,11 +320,25 @@ function analyze(){
 </script>
 
 <script>
-function analyzeV2(){
+
+function showInsufficientMacroData(){
+  for(const [id,text] of Object.entries({
+    score:"—",bias:"Insufficient Macro Data",prob:"No macro confidence estimate",
+    bulltxt:"Bullish —",beartxt:"Bearish —",
+    summary:"Insufficient Macro Data — verified economic actuals are unavailable. D1 and risk inputs are retained.",
+    plan:"Macro-based trade interpretation is unavailable. Review your separately entered D1 and risk information."
+  })) document.getElementById(id).textContent=text;
+  document.getElementById("bullbar").style.width="0%";
+  document.getElementById("bearbar").style.width="0%";
+  document.getElementById("reasons").textContent="Insufficient Macro Data";
+}
+function analyzeV2(options={}){
   // Re-use macro engine score if available; otherwise derive from current inputs.
   analyze();
   const macroText=document.getElementById("score").textContent;
-  const macro=parseFloat(macroText)||0;
+  const hasActual=ids.filter(id=>!id.endsWith("_f")&&!id.endsWith("_p")).some(id=>n(id)!==null);
+  const macroAvailable=(options.macroAvailable??hasActual)&&hasActual;
+  const macro=macroAvailable?parseFloat(macroText):null;
   const trend=+document.getElementById("trend").value;
   const structure=+document.getElementById("structure").value;
   const location=+document.getElementById("location").value;
@@ -310,7 +347,7 @@ function analyzeV2(){
   const asset=document.getElementById("asset").value;
 
   // Macro is intentionally capped so price structure remains dominant for a D1 trend trader.
-  const macroComponent=Math.max(-3,Math.min(3,macro));
+  const macroComponent=macroAvailable?Math.max(-3,Math.min(3,macro)):0;
   const dxyTrend=+document.getElementById("dxyTrend").value;
   const us10yTrend=+document.getElementById("us10yTrend").value;
   const spxTrend=+document.getElementById("spxTrend").value;
@@ -330,23 +367,25 @@ function analyzeV2(){
   }
 
   const score=macroComponent*0.8+trend*2+structure*2+location*0.8+liquidity*2+breakout*2.2+crossMarket+fedComponent;
-  let bias=score>=4?"LONG BIAS":score<=-4?"SHORT BIAS":"WAIT / NO TRADE";
+  let bias=!macroAvailable?"Insufficient Macro Data":score>=4?"LONG BIAS":score<=-4?"SHORT BIAS":"WAIT / NO TRADE";
   let grade=Math.abs(score)>=9?"A":Math.abs(score)>=6?"B":Math.abs(score)>=4?"C":"—";
 
   const reasons=[];
-  reasons.push(`<div class="metric"><div><b>Macro</b><div class="note">Current macro score ${macro>=0?"+":""}${macro.toFixed(1)}. Macro သည် context ဖြစ်ပြီး D1 structure ထက် weight နည်းပါတယ်။</div></div><span class="pill ${macro>0?'bull':macro<0?'bear':'neu'}">${macro>=0?"+":""}${macro.toFixed(1)}</span></div>`);
+  if(macroAvailable) reasons.push(`<div class="metric"><div><b>Macro</b><div class="note">Current macro score ${macro>=0?"+":""}${macro.toFixed(1)}. Macro သည် context ဖြစ်ပြီး D1 structure ထက် weight နည်းပါတယ်။</div></div><span class="pill ${macro>0?'bull':macro<0?'bear':'neu'}">${macro>=0?"+":""}${macro.toFixed(1)}</span></div>`);
+  else reasons.push('<div class="metric"><div><b>Macro</b><div class="note">Insufficient Macro Data — no macro score or confidence estimate.</div></div></div>');
   reasons.push(`<div class="metric"><div><b>D1 Trend</b><div class="note">${trend>0?"Bullish trend → long setups ကို ဦးစားပေး":trend<0?"Bearish trend → short setups ကို ဦးစားပေး":"Trend မရှင်း → patience"}</div></div><span class="pill ${trend>0?'bull':trend<0?'bear':'neu'}">${trend>0?"+":""}${trend}</span></div>`);
   reasons.push(`<div class="metric"><div><b>Liquidity</b><div class="note">${liquidity===2?"Sell-side sweep + reclaim → long confirmation အားကောင်း":liquidity===-2?"Major support failure → bearish confirmation အားကောင်း":liquidity>0?"Sell-side liquidity အနီး → long opportunity စောင့်ကြည့်":liquidity<0?"Buy-side sweep/rejection → short pressure":"Clear liquidity event မရှိသေး"}</div></div><span class="pill ${liquidity>0?'bull':liquidity<0?'bear':'neu'}">${liquidity>0?"+":""}${liquidity}</span></div>`);
   reasons.push(`<div class="metric"><div><b>Breakout / Breakdown</b><div class="note">${breakout===2?"Breakout + retest hold → trend continuation confirmation":breakout===-2?"Breakdown + failed retest → bearish continuation confirmation":breakout>0?"D1 breakout confirmation":breakout<0?"D1 breakdown":"No confirmation"}</div></div><span class="pill ${breakout>0?'bull':breakout<0?'bear':'neu'}">${breakout>0?"+":""}${breakout}</span></div>`);
 
   let execution="WAIT";
-  if(bias==="LONG BIAS") execution=`<b>${asset} LONG candidate</b><br>Entry ကို resistance chase မလုပ်ဘဲ breakout-retest သို့မဟုတ် sell-side sweep + reclaim ပေါ်မှာသာ စဉ်းစားပါ။ D1 close confirmation မရှိရင် position size လျှော့ပါ။`;
+  if(!macroAvailable) execution='<b>Insufficient Macro Data</b><br>D1 factors remain available above. Position sizing below uses only your entry, stop, target, capital and risk inputs; it is not a trade recommendation.';
+  else if(bias==="LONG BIAS") execution=`<b>${asset} LONG candidate</b><br>Entry ကို resistance chase မလုပ်ဘဲ breakout-retest သို့မဟုတ် sell-side sweep + reclaim ပေါ်မှာသာ စဉ်းစားပါ။ D1 close confirmation မရှိရင် position size လျှော့ပါ။`;
   else if(bias==="SHORT BIAS") execution=`<b>${asset} SHORT candidate</b><br>Support အောက်ကို chase မလုပ်ဘဲ breakdown + failed retest သို့မဟုတ် buy-side sweep + rejection ကို စောင့်ပါ။`;
   else execution=`<b>NO TRADE / WAIT</b><br>Macro signal ရှိပေမယ့် D1 structure + liquidity + breakout confirmation မပြည့်သေးပါ။ မင်းရဲ့ position-trend style အတွက် capital protection ကို ဦးစားပေးပါ။`;
 
-  document.getElementById("v2score").textContent=(score>=0?"+":"")+score.toFixed(1);
+  document.getElementById("v2score").textContent=macroAvailable?(score>=0?"+":"")+score.toFixed(1):"—";
   document.getElementById("v2bias").textContent=bias;
-  document.getElementById("v2grade").textContent=`Setup quality: ${grade} | Asset: ${asset}`;
+  document.getElementById("v2grade").textContent=macroAvailable?`Setup quality: ${grade} | Asset: ${asset}`:`Setup quality unavailable | Asset: ${asset}`;
   document.getElementById("v2reasons").innerHTML=reasons.join("");
   document.getElementById("riskresult").innerHTML=execution;
 
@@ -365,6 +404,7 @@ function analyzeV2(){
   } else if ([entry,stop,target,capital,riskpct].some(Number.isFinite)) {
     document.getElementById("riskresult").innerHTML += `<div class="warning">Invalid or incomplete risk inputs. Use positive prices/capital, risk between 0 and 100%, and stop/target on opposite sides of entry.</div>`;
   }
+  if(!macroAvailable) showInsufficientMacroData();
 }
 </script>
 <script src="./macro-data.js"></script>

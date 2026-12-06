@@ -10,7 +10,9 @@
     await wait(() => frame.contentWindow.MacroData && frame.contentDocument.getElementById('refreshStatus').textContent.includes('Published snapshot'));
     const w = frame.contentWindow, doc = frame.contentDocument, $ = id => doc.getElementById(id);
     check($('cpi_m').readOnly && $('cpi_m').value === '', 'Unavailable actual remains blank/read-only');
-    check($('btcMacroBias').textContent.includes('Unavailable'), 'No verified releases yields unavailable BTC/Gold bias');
+    check($('btcMacroBias').textContent.includes('Insufficient Macro Data'), 'No verified releases yields unavailable BTC/Gold bias');
+    check($('v2bias').textContent === 'Insufficient Macro Data' && $('v2score').textContent === '—' && !$('v2grade').textContent.includes('Setup quality: A'), 'Empty data suppresses V2 setup score and grade');
+    check($('prob').textContent === 'No macro confidence estimate' && $('bullbar').style.width === '0%', 'Empty data suppresses macro confidence estimates');
     check(doc.getElementById('v2') && $('entry') && doc.querySelector('link[rel="manifest"]'), 'V2, risk and PWA retained');
     const D = w.MacroData, snapshot = D.emptySnapshot(), now = new Date().toISOString();
     snapshot.generatedAt = now;
@@ -61,7 +63,7 @@
     $('manualOverride').click(); $('cpi_m').value='.9'; $('manualForecasts').click();
     check($('cpi_m').value === '.9' && $('entry').value === '100', 'Clearing Forecasts preserves manual Actual and risk inputs');
     await w.navigator.serviceWorker.ready;
-    check((await w.caches.keys()).includes('macro-bias-v2-official-2'), 'Service worker installed and caches app shell');
+    check((await w.caches.keys()).includes('macro-bias-v2-official-3'), 'Service worker installed and caches app shell');
     report.textContent='PASS '+passed.length+' browser checks\n'+passed.join('\n');
   } catch (error) { report.textContent='FAIL '+error.message+'\n'+passed.join('\n'); }
 })();

@@ -122,3 +122,30 @@ Python/Playwright tests use an installed Chromium/Google Chrome and a temporary 
 The prior **27 Node regression tests** remain covered: 9 trading-model tests and 4 service-worker tests execute production code; the 14 retired calendar-contract tests execute an isolated, frozen fixture under `tests/fixtures/legacy/`. That fixture has no CLI/write path, is never imported by production, and is excluded from Pages. It preserves the earlier data-integrity regressions without keeping a paid production provider. New official-provider tests exercise the actual v2 collectors/validators. One new trading test explicitly verifies blank-Forecast scoring. The original 17 browser scenarios are rerun against v2 with updated official-schema fixtures; nine additional checks cover forecast-only mode, period changes and verified manual ISM.
 
 Remaining rollout blockers: EIA/FRED keys are not configured; authenticated provider smoke tests have not been run. This managed environment's current egress policy excludes the official API hosts, so live keyless BLS testing also remains pending. Official documentation and synthetic payload tests were used; no synthetic payload is published. Exact BLS/EIA publication metadata is unavailable by default until reviewed release evidence is supplied. ISM automation remains unavailable without a permitted feed; public redistribution rights are not assumed. These limitations are reported before any deployment approval request.
+
+
+## Pre-merge safety fixes and deployment readiness
+
+With no verified actuals (or with all current Actual inputs cleared), both dashboards now display **Insufficient Macro Data**. V2 does not emit a combined setup score, A/B/C grade or macro confidence. It retains D1 factor explanations and all market/Fed/execution inputs. Valid position sizing and R:R still calculate independently, explicitly without a trade recommendation. Unverified typed scenario values cannot substitute for an absent verified dataset. Available verified partial data still uses the original model with the existing coverage/stale warning; forecasts may remain blank.
+
+The D1 math regression fixtures explicitly provide a known neutral macro observation where the test is about D1 scoring alone. Missing-data tests exercise the genuine empty case; production never supplies a zero to fill missing data.
+
+Responsive forms use shrinkable grid tracks and native controls. Phone layouts stack form fields and put economic indicator labels above three aligned numeric columns. Chromium checks cover 320, 375, 390 and 430 px phones, 768/820 px tablets, 1024 px landscape tablet, and 1280/1920 px desktop, including open metadata/manual-entry panels, long source input, D1/risk calculations, and control bounds. Project-path/offline PWA checks run on phone and tablet. These are repeatable Chromium viewport checks; they do not claim testing on physical iOS Safari hardware.
+
+### Publishing refreshed data without a branch-build dependency
+
+The current live source remains **main / (root)**. Neither this PR nor its tests change Pages settings, activation variables or environments. A merge into main will still publish through that existing branch source, even when the new publisher is disabled. Merge approval must therefore explicitly include approval of that live publication, or an independently approved source transition must happen first.
+
+The prepared future pipeline uses:
+1. The separately approved collector with `AUTO_DATA_UPDATES_ENABLED=true` writes only validated public JSON using `GITHUB_TOKEN`.
+2. Its completed run triggers the separate `Publish dashboard to GitHub Pages` workflow through `workflow_run`, not a push-triggered branch build.
+3. The publisher requires **both** `PAGES_DEPLOYMENT_ENABLED=true` and `PAGES_SOURCE_MODE=actions`, on main. `PAGES_SOURCE_MODE` is an operator acknowledgement of a separately approved Pages-source migration; it does not change that setting automatically. Leave these variables unset/disabled before approval.
+4. A second policy check accepts only this repository's main push/manual dispatch, or a successful completed main collector run originating in the same repository with schedule/manual event and the exact collector workflow path. Fork/PR/unrelated upstream events fail closed.
+5. It checks out trusted main with persisted checkout credentials disabled, runs tests/validation, and stages an exact allowlist of public assets. It never downloads upstream workflow artifacts or receives provider secrets. Symlink assets, invalid JSON and unsafe staging destinations are rejected.
+6. Only the dependent deployment job gets `pages:write` and `id-token:write`, behind the same gates and the `github-pages` environment. Configure required reviewers there only after approval if desired.
+
+This method requires separately approved selection of **GitHub Actions** as the Pages source before setting `PAGES_SOURCE_MODE=actions`. No broad PAT, secret in frontend code, `pull_request_target`, or weakening of fork restrictions is needed. Standard branch publishing is not relied upon for `GITHUB_TOKEN` data commits. Collection and publishing remain independently disabled by default.
+
+After explicit approval: review/merge the exact tested commit under the agreed live-publication plan; approve and perform the Pages-source transition if using the artifact publisher; confirm the EIA secret and optional BLS key; enable only the approved activation gates; run collection once, inspect the validated JSON, then approve/enable artifact publication. Keep FRED disabled unless separately configured/tested. Until then, do not change settings, merge, enable schedules or deploy.
+
+The recoverable main backup remains `backup/pre-pr1-main-d293b02` at `d293b02bacb69fe0e223e0bd876844f2924bc4d2`. Restoring its entire tree was tested locally, including the original UI and PWA cache after an online reload. Any real rollback push/merge would also publish through main/root and requires explicit approval.

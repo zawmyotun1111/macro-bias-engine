@@ -43,19 +43,21 @@
     }
   }
   function recalculate() {
-    analyzeV2();
+    const usable = ids.filter((id) => active(id).status === "released").length;
+    const hasActual = ids.some(id => $(id).value.trim() !== "" && Number.isFinite(Number($(id).value)));
+    const macroAvailable = usable > 0 && hasActual;
+    analyzeV2({ macroAvailable });
     $("btcMacroBias").textContent =
       $("bias").textContent + " | score " + $("score").textContent;
     $("goldMacroBias").textContent = $("btcMacroBias").textContent;
-    const usable = ids.filter((id) => active(id).status === "released").length;
     $("biasDataStatus").textContent = manual
       ? "Calculated from manual, unverified inputs."
       : `Calculated from ${usable}/${ids.length} available releases${forecastMode ? " with unverified manual forecast estimates" : ""}. BTC and Gold share V1; V2 retains your asset and D1 inputs.`;
-    if (!manual && !usable) {
+    if (!macroAvailable) {
       $("btcMacroBias").textContent = $("goldMacroBias").textContent =
-        "Unavailable — no verified releases";
+        "Insufficient Macro Data";
       $("score").textContent = "—";
-      $("bias").textContent = "No verified economic data";
+      showInsufficientMacroData();
     }
   }
   function date(v) {

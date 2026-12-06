@@ -14,30 +14,32 @@ concurrency:
   cancel-in-progress: false
 jobs:
   build:
-    if: >-
-      vars.PAGES_DEPLOYMENT_ENABLED == 'true' &&
-      ((github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main') ||
-      (github.event_name != 'workflow_run' && github.ref == 'refs/heads/main'))
+    # Both gates remain unset. PAGES_SOURCE_MODE is an explicit acknowledgement
+    # that an approved operator changed Pages from branch publishing to Actions.
+    if: github.ref == 'refs/heads/main' && vars.PAGES_DEPLOYMENT_ENABLED == 'true' && vars.PAGES_SOURCE_MODE == 'actions'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           ref: main
-      - uses: actions/setup-node@v4
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: '22'
+      - name: Reject untrusted upstream events before staging
+        run: node scripts/pages-policy.cjs
+        env:
+          PAGES_DEPLOYMENT_ENABLED: ${{ vars.PAGES_DEPLOYMENT_ENABLED }}
+          PAGES_SOURCE_MODE: ${{ vars.PAGES_SOURCE_MODE }}
       - run: npm test && npm run validate-data
-      - name: Stage only public PWA assets
-        run: |
-          mkdir -p public/data
-          cp index.html icon.jpg manifest.webmanifest sw.js macro-data.js dashboard-data.js public/
-          cp data/economic-data.json public/data/
-          cp data/historical-data.json public/data/
+      - name: Stage only validated public PWA assets
+        run: node scripts/stage-pages.cjs
       - uses: actions/upload-pages-artifact@v3
         with:
           path: public
   deploy:
     needs: build
+    if: vars.PAGES_DEPLOYMENT_ENABLED == 'true' && vars.PAGES_SOURCE_MODE == 'actions'
     runs-on: ubuntu-latest
     permissions:
       pages: write

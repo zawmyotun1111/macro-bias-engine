@@ -14,7 +14,8 @@ function engine(values = {}) {
   for (const script of html.matchAll(/<script>([\s\S]*?)<\/script>/g)) vm.runInContext(script[1], context);
   return { elements, analyze: () => vm.runInContext('analyze()', context), v2: () => vm.runInContext('analyzeV2()', context), context };
 }
-const neutral = { trend: 0, structure: 0, location: 0, liquidity: 0, breakout: 0 };
+// Math-only D1 regressions use an explicit known zero macro fixture, not missing data.
+const neutral = { cpi_m:0, cpi_m_f:0, cpi_m_p:0, trend: 0, structure: 0, location: 0, liquidity: 0, breakout: 0 };
 test('missing Actual/Forecast/Previous never become zero or fabricated surprises', () => {
   const e = engine({ cpi_m: 0.2 }); e.analyze(); assert.equal(e.elements.score.textContent, '+0.0');
   e.elements.cpi_m.value = '0.2junk'; e.analyze(); assert.equal(e.elements.score.textContent, '+0.0');
@@ -59,7 +60,7 @@ test('V2 D1 weights, short/long thresholds and A/B/C grades retained for both as
       [{ ...neutral, trend: -1, structure: -1 }, -4, 'SHORT BIAS', 'C'],
       [{ ...neutral, trend: 1, structure: 1, liquidity: 1 }, 6, 'LONG BIAS', 'B'],
       [{ trend: 1, structure: 1, location: 1, liquidity: 2, breakout: 2 }, 13.2, 'LONG BIAS', 'A']]) {
-      const e = engine({ ...values, asset }); e.v2();
+      const e = engine({ cpi_m:0, cpi_m_f:0, cpi_m_p:0, ...values, asset }); e.v2();
       assert.equal(Number(e.elements.v2score.textContent), score); assert.equal(e.elements.v2bias.textContent, bias);
       assert.equal(e.elements.v2grade.textContent, `Setup quality: ${grade} | Asset: ${asset}`);
     }
@@ -94,4 +95,24 @@ test('blank consensus Forecast removes surprise scoring but retains verified Pre
   assert.equal(equal.elements.score.textContent, '+0.0');
   const missing = engine({ cpi_m_p:.3 }); missing.analyze();
   assert.equal(missing.elements.score.textContent, '+0.0');
+});
+
+test('empty macro never emits a V2 score, grade or confidence, but retains D1 and risk', () => {
+  const e=engine({trend:-1,structure:-1,entry:100,stop:110,target:80,capital:50000,riskpct:.5});
+  e.v2();
+  assert.equal(e.elements.v2score.textContent,'—');
+  assert.equal(e.elements.v2bias.textContent,'Insufficient Macro Data');
+  assert.equal(e.elements.bias.textContent,'Insufficient Macro Data');
+  assert.doesNotMatch(e.elements.v2grade.textContent,/Setup quality: [ABC]/);
+  assert.doesNotMatch(e.elements.v2reasons.innerHTML,/Current macro score/);
+  assert.match(e.elements.v2reasons.innerHTML,/D1 Trend/);
+  assert.equal(e.elements.trend.value,'-1');
+  assert.match(e.elements.riskresult.innerHTML,/Estimated position size: 25.0000 units/);
+  assert.equal(e.elements.prob.textContent,'No macro confidence estimate');
+});
+test('unverified typed actuals cannot bypass an explicit missing-verified-data state', () => {
+  const e=engine({cpi_m:.1,cpi_m_f:.2});
+  vm.runInContext('analyzeV2({macroAvailable:false})',e.context);
+  assert.equal(e.elements.v2bias.textContent,'Insufficient Macro Data');
+  assert.equal(e.elements.cpi_m.value,'0.1');
 });
