@@ -51,6 +51,21 @@
     check($('v2grade').textContent.includes('XAU') && $('entry').value === '100' && $('riskresult').innerHTML.includes('25.0000'), 'Refresh preserves D1 asset and recalculates risk');
     check($('releaseMetadata').textContent.includes('Synthetic browser test fixture') && $('releaseMetadata').textContent.includes('consensus estimate'), 'Source and estimate metadata displayed');
     check($('staleWarning').textContent.includes('3 unavailable'), 'Missing-data warning displayed');
+    const allZero=structuredClone(snapshot);
+    for(const r of Object.values(allZero.indicators).filter(r=>r.status==='released')) {
+      r.actual=0;r.previous=0;
+      r.calculation.inputs.forEach(x=>x.value=r.source.provider==='EIA'?'430000':'100');
+    }
+    await refresh(allZero);
+    check($('score').textContent==='+0.0' && $('v2bias').textContent!=='Insufficient Macro Data', 'Seven genuine zero actuals are valid complete data');
+    await refresh(snapshot);
+    const realNow=w.Date.now;
+    w.Date.now=()=>realNow()+100*86400000;
+    $('manualForecasts').click();
+    check($('staleWarning').textContent.includes('7 stale') && !$('staleWarning').hidden && $('cpi_m').value==='0.1', 'Complete stale data stays visible with a stale warning');
+    check($('entry').value==='100' && $('riskresult').innerHTML.includes('25.0000'), 'Stale data retains independent risk sizing');
+    w.Date.now=realNow;
+    $('manualForecasts').click();
     $('manualOverride').click(); $('cpi_m').value='.9'; $('cpi_m').dispatchEvent(new Event('input'));
     check(!$('cpi_m').readOnly && $('dataMode').textContent.includes('unverified'), 'Manual override visibly unverified');
     await refresh(snapshot); check($('cpi_m').value === '.9', 'Refresh does not overwrite manual inputs');
