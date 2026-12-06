@@ -67,6 +67,7 @@
     const realNow=w.Date.now;
     w.Date.now=()=>realNow()+100*86400000;
     $('manualForecasts').click();
+    $('cpi_m_f').value='.2'; $('cpi_m_f').dispatchEvent(new Event('input'));
     check($('staleWarning').textContent.includes('7 stale') && !$('staleWarning').hidden && $('cpi_m').value==='0.1', 'Complete stale data stays visible with a stale warning');
     check($('entry').value==='100' && $('riskresult').innerHTML.includes('25.0000'), 'Stale data retains independent risk sizing');
     w.Date.now=realNow;
