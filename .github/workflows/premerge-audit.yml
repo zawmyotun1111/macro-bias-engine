@@ -14,12 +14,13 @@ jobs:
         env:
           AUTO_DATA_UPDATES_ENABLED: ${{ vars.AUTO_DATA_UPDATES_ENABLED }}
           PAGES_DEPLOYMENT_ENABLED: ${{ vars.PAGES_DEPLOYMENT_ENABLED }}
+          PAGES_SOURCE_MODE: ${{ vars.PAGES_SOURCE_MODE }}
         run: |
           node <<'NODE'
           const flags = {};
-          for (const name of ['AUTO_DATA_UPDATES_ENABLED', 'PAGES_DEPLOYMENT_ENABLED']) {
+          for (const name of ['AUTO_DATA_UPDATES_ENABLED', 'PAGES_DEPLOYMENT_ENABLED', 'PAGES_SOURCE_MODE']) {
             const value = process.env[name] || '';
-            flags[name] = { configured: value !== '', enabled: value === 'true' };
+            flags[name] = { configured: value !== '', enabled: name === 'PAGES_SOURCE_MODE' ? value === 'actions' : value === 'true' };
           }
           console.log('PREMERGE_FLAGS ' + JSON.stringify(flags));
           NODE
