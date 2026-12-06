@@ -134,10 +134,10 @@ select{text-overflow:ellipsis}
         <h2>2. Engine Result</h2>
         <div class="result">
           <div id="score" class="score">—</div>
-          <div id="bias" class="bias">Data ထည့်ပြီး Analyze နှိပ်ပါ</div>
-          <div id="prob" class="small">Bull/Bear probability estimate</div>
-          <div class="bar" style="margin-top:14px"><div id="bullbar" class="bullbar" style="width:50%"></div><div id="bearbar" class="bearbar" style="width:50%"></div></div>
-          <div style="display:flex;justify-content:space-between;margin-top:8px;font-size:12px"><span id="bulltxt">Bullish 50%</span><span id="beartxt">Bearish 50%</span></div>
+          <div id="bias" class="bias">Insufficient Macro Data</div>
+          <div id="prob" class="small">No macro confidence estimate</div>
+          <div class="bar" style="margin-top:14px"><div id="bullbar" class="bullbar" style="width:0%"></div><div id="bearbar" class="bearbar" style="width:0%"></div></div>
+          <div style="display:flex;justify-content:space-between;margin-top:8px;font-size:12px"><span id="bulltxt">Bullish —</span><span id="beartxt">Bearish —</span></div>
         </div>
         <div id="summary" class="explain" style="margin-top:14px">Engine က data surprise + inflation trend + growth + oil + market confirmation ကိုပေါင်းပြီး score ထုတ်ပေးပါတယ်။</div>
       </div>
@@ -229,8 +229,8 @@ select{text-overflow:ellipsis}
         <h2>V2 Setup Result</h2>
         <div class="result">
           <div id="v2score" class="score">—</div>
-          <div id="v2bias" class="bias">Setup မတွက်ရသေးပါ</div>
-          <div id="v2grade" class="small">A / B / C setup quality</div>
+          <div id="v2bias" class="bias">Insufficient Macro Data</div>
+          <div id="v2grade" class="small">Setup quality unavailable</div>
         </div>
         <div id="v2reasons" class="explain" style="margin-top:14px">Macro score နဲ့ D1 structure ကို ပေါင်းပြီး setup quality ဖော်ပြပါမယ်။</div>
       </div>
@@ -401,7 +401,7 @@ function analyzeV2(options={}){
     const riskMoney=capital*riskpct/100;
     const qty=riskMoney/riskPerUnit;
     document.getElementById("riskresult").innerHTML += `<hr style="border-color:#26324e"><b>Risk model</b><br>Risk amount: ${riskMoney.toFixed(2)}<br>Price risk: ${riskPerUnit.toFixed(4)}<br>Estimated position size: ${qty.toFixed(4)} units<br>R:R = <b>1:${rr.toFixed(2)}</b><div class="note" style="margin-top:8px">Leverage မထည့်ထားပါ။ Contract size / fees / slippage မပါသေးတဲ့ simplified position sizing ဖြစ်ပါတယ်။</div>`;
-  } else if ([entry,stop,target,capital,riskpct].some(Number.isFinite)) {
+  } else if ([entry,stop,target,capital].some(Number.isFinite)) {
     document.getElementById("riskresult").innerHTML += `<div class="warning">Invalid or incomplete risk inputs. Use positive prices/capital, risk between 0 and 100%, and stop/target on opposite sides of entry.</div>`;
   }
   if(!macroAvailable) showInsufficientMacroData();

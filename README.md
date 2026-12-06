@@ -126,7 +126,7 @@ Live BLS/EIA smoke tests passed in the isolated [read-only Actions run](https://
 
 ## Pre-merge safety fixes and deployment readiness
 
-With no verified actuals (or with all current Actual inputs cleared), both dashboards now display **Insufficient Macro Data**. V2 does not emit a combined setup score, A/B/C grade or macro confidence. It retains D1 factor explanations and all market/Fed/execution inputs. Valid position sizing and R:R still calculate independently, explicitly without a trade recommendation. Unverified typed scenario values cannot substitute for an absent verified dataset. Available verified partial data still uses the original model with the existing coverage/stale warning; forecasts may remain blank.
+From initial HTML/initialization through fetch failure, with no verified actuals (or with all current Actual inputs cleared), both dashboards now display **Insufficient Macro Data**. V2 does not emit a combined setup score, A/B/C grade or macro confidence. It retains D1 factor explanations and all market/Fed/execution inputs. Valid position sizing and R:R still calculate independently, explicitly without a trade recommendation. Unverified typed scenario values cannot substitute for an absent verified dataset. Available verified partial data still uses the original model with the existing coverage/stale warning; forecasts may remain blank.
 
 The D1 math regression fixtures explicitly provide a known neutral macro observation where the test is about D1 scoring alone. Missing-data tests exercise the genuine empty case; production never supplies a zero to fill missing data.
 

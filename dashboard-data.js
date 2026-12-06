@@ -317,6 +317,7 @@
     }
   inputMode();
   renderMetadata();
+  recalculate();
   refreshData();
   setInterval(renderMetadata, 60000);
   setInterval(refreshData, 15 * 60000);

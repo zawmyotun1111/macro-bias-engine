@@ -4,7 +4,7 @@ The pre-merge V2 missing-data and mobile-overflow blockers are resolved. The cod
 
 ## Behavior and verification
 
-- No verified economic actuals: V1 and V2 show **Insufficient Macro Data**. No combined V2 score, A/B/C setup grade, or macro confidence estimate is shown.
+- First-load fetch failures and no verified economic actuals: V1 and V2 show **Insufficient Macro Data**. No combined V2 score, A/B/C setup grade, or macro confidence estimate is shown.
 - D1, asset, market/Fed and risk inputs remain intact. D1 factors remain visible; position size and R:R still calculate from valid risk inputs without a trade recommendation.
 - Zero is still valid when supplied as a real observation. Production never fills a missing observation with zero.
 - Phone forms stack; economic indicator labels sit above three aligned numeric columns. Grid tracks and controls shrink rather than relying on hiding body overflow.
@@ -12,7 +12,7 @@ The pre-merge V2 missing-data and mobile-overflow blockers are resolved. The cod
 - **28 Chromium browser checks passed**, plus nine viewport cases: 320×568, 375×812, 390×844, 430×932, 768×1024, 820×1180, 1024×768, 1280×900, 1920×1080.
 - Viewport checks open metadata and manual-entry panels, enter a long source URL, check control bounds/economic-column alignment and verify D1/risk preservation.
 - Project-path service worker registration and offline empty-snapshot behavior passed on phone and tablet.
-- Push and PR CI checks for code commit `1d5993d03b9a1b218f28bf9477b6b96d484d8565` passed: [push](https://github.com/zawmyotun1111/macro-bias-engine/actions/runs/47654018446), [PR](https://github.com/zawmyotun1111/macro-bias-engine/actions/runs/47654022609). Documentation-only follow-up CI must also pass before merge.
+- Push and PR CI checks for code commit `1d5993d03b9a1b218f28bf9477b6b96d484d8565` passed: [push](https://github.com/zawmyotun1111/macro-bias-engine/actions/runs/47654018446), [PR](https://github.com/zawmyotun1111/macro-bias-engine/actions/runs/47654022609). The latest PR head must also pass CI before merge; check the PR's Checks tab for final status.
 - JSON/config validation and JavaScript syntax checks passed. Tests make no economic-provider requests and never modify production data.
 
 These are Chromium mobile/touch viewport checks, not physical iOS Safari hardware certification.

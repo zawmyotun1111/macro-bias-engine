@@ -33,6 +33,17 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 
 def responsive_and_pwa_checks(app, port):
     sizes = [(320,568),(375,812),(390,844),(430,932),(768,1024),(820,1180),(1024,768),(1280,900),(1920,1080)]
+    failure_context = app.new_context()
+    failure_page = failure_context.new_page()
+    failure_page.route('**/data/economic-data.json*', lambda route: route.abort())
+    failure_page.goto(f'http://127.0.0.1:{port}/macro-bias-engine/')
+    failure_page.wait_for_function("document.getElementById('refreshStatus').textContent.includes('Refresh failed')")
+    assert failure_page.locator('#v2bias').inner_text() == 'Insufficient Macro Data'
+    assert failure_page.locator('#v2score').inner_text() == '—'
+    assert failure_page.locator('#prob').inner_text() == 'No macro confidence estimate'
+    assert failure_page.locator('#bulltxt').inner_text() == 'Bullish —'
+    failure_context.close()
+    print('PASS first-load API snapshot failure: no fabricated scores or confidence')
     for width,height in sizes:
         context = app.new_context(viewport={'width':width,'height':height}, is_mobile=width<=1024, has_touch=width<=1024)
         page = context.new_page()
